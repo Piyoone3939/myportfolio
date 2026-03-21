@@ -176,6 +176,7 @@ export const experiences: Experience[] = [
     institution: "展示会",
     position: "技育博2025vol.6 Virtual Driving School展示",
     startDate: "2026-02",
+    endDate: "2026-02",
     description: "技育博2025vol.6にて、Virtual Driving Schoolを展示。来場者に体験してもらい、フィードバックを収集。",
     details: [
       "Virtual Driving Schoolの展示とデモンストレーション",
@@ -188,6 +189,7 @@ export const experiences: Experience[] = [
     institution: "インターンシップ",
     position: "Go College",
     startDate: "2026-02",
+    endDate: "2026-03",
     description: "サイバーエージェント様が主催する、Go言語を中心としたバックエンド開発のインターンシップに参加。API実装やパフォーマンスチューニングを経験。",
     details: [
       "Go言語を用いたAPI開発",
