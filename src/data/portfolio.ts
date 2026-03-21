@@ -104,3 +104,35 @@ export const portfolioData: PortfolioData = {
   skills,
   projects,
 };
+
+export interface Experience {
+  id: string;
+  type: "education" | "work";
+  institution: string;
+  position: string;
+  startDate: string;    // "2023-04" 形式
+  endDate?: string;     // undefined = 現在進行中
+  description: string;
+  details?: string[];
+}
+
+export const experiences: Experience[] = [
+  {
+    id: "1",
+    type: "education",
+    institution: "◯◯高等学校",
+    position: "普通科",
+    startDate: "2020-04",
+    endDate: "2023-03",
+    description: "高等学校での学習",
+  },
+  {
+    id: "2",
+    type: "education",
+    institution: "◯◯大学",
+    position: "情報工学専攻",
+    startDate: "2023-04",
+    description: "大学での専攻と学習",
+  },
+  // 職歴もここに追加
+];

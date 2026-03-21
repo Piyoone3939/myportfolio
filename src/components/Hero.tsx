@@ -256,9 +256,7 @@ export default function Hero() {
           </div>
 
           <p className="mt-8 max-w-2xl text-gray-600 dark:text-gray-400 text-sm md:text-base leading-relaxed font-medium">
-            革新的なデザインとクリーンなコード設計を通じて、心に残るデジタル体験を創り出します。
-            <br />
-            パフォーマンス、アクセシビリティ、そして細部までこだわり抜いたUIを追求しています。
+            「挑戦」と「人のため」を技術で形に。
           </p>
 
           {/* CTAs */}
