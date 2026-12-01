@@ -14,13 +14,15 @@ export interface BlogPost {
   tags: string[];
   coverImage?: string;
   draft?: boolean;
+  // 本番の下書き：一覧に「一時非公開」として出すが、記事ページは開けない
+  locked?: boolean;
 }
 
-// draft: true の記事は、ローカルの開発サーバー（next dev）でだけ表示する。
-// 本番では一覧にも出さず、記事ページも404にする。
+// draft: true の記事の本文は、ローカルの開発サーバー（next dev）でだけ読める。
+// 本番では記事ページを404にし、一覧に出すとき（includeDrafts）は本文を渡さない。
 const showDrafts = process.env.NODE_ENV === 'development';
 
-export function getSortedPostsData(): BlogPost[] {
+export function getSortedPostsData({ includeDrafts = false }: { includeDrafts?: boolean } = {}): BlogPost[] {
   // Get file names under /posts
   if (!fs.existsSync(postsDirectory)) {
     return [];
@@ -45,7 +47,11 @@ export function getSortedPostsData(): BlogPost[] {
        // Using type assertion for frontmatter data
       ...(matterResult.data as { date: string; title: string, excerpt: string, tags: string[], coverImage?: string, draft?: boolean }),
     } as BlogPost;
-  }).filter((post) => showDrafts || !post.draft);
+  })
+    .filter((post) => showDrafts || includeDrafts || !post.draft)
+    .map((post) =>
+      post.draft && !showDrafts ? { ...post, content: '', locked: true } : post
+    );
 
   // Sort posts by date
   return allPostsData.sort((a, b) => {

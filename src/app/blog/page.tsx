@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 export default function BlogPage() {
-  const blogPosts = getSortedPostsData();
+  const blogPosts = getSortedPostsData({ includeDrafts: true });
 
   return <BlogList blogPosts={blogPosts} />;
 }

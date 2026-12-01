@@ -50,7 +50,7 @@ export default function BlogList({ blogPosts }: BlogListProps) {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * index, duration: 0.5 }}
               viewport={{ once: true }}
-              className="group relative flex flex-col h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden hover:border-blue-500/50 transition-colors"
+              className={`group relative flex flex-col h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden transition-colors ${post.locked ? "" : "hover:border-blue-500/50"}`}
             >
               {/* Thumbnail Image */}
               <div className="relative w-full aspect-video overflow-hidden shrink-0 bg-gray-200 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">
@@ -58,12 +58,17 @@ export default function BlogList({ blogPosts }: BlogListProps) {
                   <img
                     src={post.coverImage}
                     alt={post.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${post.locked ? "" : "group-hover:scale-105"}`}
                   />
                 ) : (
                   <div className="flex items-center justify-center w-full h-full text-gray-400">
                     <span className="text-xs font-mono">No Image</span>
                   </div>
+                )}
+                {post.draft && (
+                  <span className="absolute top-3 left-3 z-20 text-xs font-bold px-3 py-1 rounded bg-gray-900/80 text-white">
+                    一時非公開
+                  </span>
                 )}
               </div>
 
@@ -73,7 +78,7 @@ export default function BlogList({ blogPosts }: BlogListProps) {
                   <span>{post.date}</span>
                 </div>
                 
-                <h2 className="text-2xl font-bold mb-4 group-hover:text-blue-500 transition-colors line-clamp-2 min-h-[2lh]">
+                <h2 className={`text-2xl font-bold mb-4 transition-colors line-clamp-2 min-h-[2lh] ${post.locked ? "" : "group-hover:text-blue-500"}`}>
                   {post.title}
                 </h2>
                 
@@ -90,8 +95,10 @@ export default function BlogList({ blogPosts }: BlogListProps) {
                 </div>
               </div>
 
-              {/* Absolute Overlay Link */}
-              <Link href={`/blog/${post.id}`} className="absolute inset-0 z-10" aria-label={`Read more about ${post.title}`} />
+              {/* Absolute Overlay Link（一時非公開の記事は開けない） */}
+              {!post.locked && (
+                <Link href={`/blog/${post.id}`} className="absolute inset-0 z-10" aria-label={`Read more about ${post.title}`} />
+              )}
             </motion.article>
           ))}
         </div>
