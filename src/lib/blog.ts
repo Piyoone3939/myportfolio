@@ -13,7 +13,12 @@ export interface BlogPost {
   date: string;
   tags: string[];
   coverImage?: string;
+  draft?: boolean;
 }
+
+// draft: true の記事は、ローカルの開発サーバー（next dev）でだけ表示する。
+// 本番では一覧にも出さず、記事ページも404にする。
+const showDrafts = process.env.NODE_ENV === 'development';
 
 export function getSortedPostsData(): BlogPost[] {
   // Get file names under /posts
@@ -38,9 +43,9 @@ export function getSortedPostsData(): BlogPost[] {
       id,
       content: matterResult.content, // We might need this for search or preview, but usually not for list
        // Using type assertion for frontmatter data
-      ...(matterResult.data as { date: string; title: string, excerpt: string, tags: string[], coverImage?: string }),
+      ...(matterResult.data as { date: string; title: string, excerpt: string, tags: string[], coverImage?: string, draft?: boolean }),
     } as BlogPost;
-  });
+  }).filter((post) => showDrafts || !post.draft);
 
   // Sort posts by date
   return allPostsData.sort((a, b) => {
@@ -64,10 +69,14 @@ export function getPostData(id: string): BlogPost | undefined {
   // Use gray-matter to parse the post metadata section
   const matterResult = matter(fileContents);
 
+  if (matterResult.data.draft && !showDrafts) {
+    return undefined;
+  }
+
   // Combine the data with the id
   return {
     id,
     content: matterResult.content,
-    ...(matterResult.data as { date: string; title: string, excerpt: string, tags: string[], coverImage?: string }),
+    ...(matterResult.data as { date: string; title: string, excerpt: string, tags: string[], coverImage?: string, draft?: boolean }),
   } as BlogPost;
 }

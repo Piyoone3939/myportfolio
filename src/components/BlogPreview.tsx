@@ -36,12 +36,12 @@ export default function BlogPreview({ posts }: BlogPreviewProps) {
               className="group relative flex flex-col h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden hover:border-blue-500/50 transition-colors"
             >
               {/* Thumbnail Image */}
-              <div className="relative w-full aspect-video bg-gray-200 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">
+              <div className="relative w-full aspect-video overflow-hidden shrink-0 bg-gray-200 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">
                 {post.coverImage ? (
                   <img
                     src={post.coverImage}
                     alt={post.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
                   <div className="flex items-center justify-center w-full h-full text-gray-400">
@@ -56,11 +56,11 @@ export default function BlogPreview({ posts }: BlogPreviewProps) {
                   <span>{post.date}</span>
                 </div>
                 
-                <h3 className="text-xl font-bold mb-4 group-hover:text-blue-500 transition-colors line-clamp-2">
+                <h3 className="text-xl font-bold mb-4 group-hover:text-blue-500 transition-colors line-clamp-2 min-h-[2lh]">
                   {post.title}
                 </h3>
                 
-                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-6 flex-1 line-clamp-3">
+                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-6 line-clamp-3 min-h-[3lh]">
                   {post.excerpt}
                 </p>
 
