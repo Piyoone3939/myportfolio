@@ -180,7 +180,7 @@ export default function Hero() {
             {['WORK', 'ABOUT', 'BLOG', 'CONTACT'].map((item) => (
               <Link 
                 key={item} 
-                href={item === "CONTACT" ? "mailto:your-email@example.com" : `/${item === "WORK" ? "works" : item.toLowerCase()}`} 
+                href={item === "CONTACT" ? `mailto:${profile.contact.email}` : `/${item === "WORK" ? "works" : item.toLowerCase()}`} 
                 className="hover:text-blue-500 transition-colors relative group"
               >
                 {item}

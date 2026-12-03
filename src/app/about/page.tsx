@@ -46,7 +46,7 @@ export default function AboutPage() {
                </div>
                <div>
                   <h3 className="font-bold text-black dark:text-white mb-2">EMAIL</h3>
-                  <p>{profile.contact.email}</p>
+                  <p><a href={`mailto:${profile.contact.email}`} className="hover:text-blue-500 transition-colors">{profile.contact.email}</a></p>
                </div>
             </div>
           </div>

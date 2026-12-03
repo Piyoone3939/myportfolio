@@ -35,7 +35,7 @@ export const profile: Profile = {
   location: "Aichi, JP",
   introduction: "情報工学を専攻する学生エンジニア。Web開発とUI/UXデザインに情熱を注いでいます。美しく、効率的で、保守性の高いコードを書くことを大切にしています。",
   contact: {
-    email: "piyoone.support@gmail.com", // Keeping placeholder or ask user? keeping as is for now unless specified
+    email: "piyoone.support@gmail.com",
     github: "https://github.com/Piyoone3939",
     twitter: "https://x.com/piyoone3939",
   },
