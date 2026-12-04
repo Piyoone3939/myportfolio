@@ -48,7 +48,7 @@ export const skills: SkillCategory[] = [
   },
   {
     category: "Backend",
-    items: ["node.js","hono","Python","Java","C","C++","C#",],
+    items: ["Go","node.js","hono","Python","Java","C","C++","C#"],
   },
   {
     category: "Tools",
@@ -91,6 +91,17 @@ export const projects: Project[] = [
     story: "A 3D driving simulator that allows driving operations using only a webcam via hand tracking with MediaPipe. It provides an intuitive driving practice experience in an environment mimicking a driving school course.",
     award: "【技育CAMP2025】ハッカソン Vol.15 優秀賞",
   },
+  {
+    id: "4",
+    title: "rungkit",
+    description: "AIからMCPで操作できる、PLCのラダー図の開発環境。ラダー図を「直列・並列の木」として持ち、AIが編集した回路をシミュレーターで自分で確かめられます。三菱（MELSEC）とIECに対応し、PLCopen XML なども読み書きできます。ブラウザ版はGoをWebAssemblyにして、ページの中だけで動きます。",
+    techStack: ["Go", "MCP", "WebAssembly", "PLCopen XML"],
+    repoUrl: "https://github.com/Piyoone3939/rungkit",
+    demoUrl: "https://piyoone3939.github.io/rungkit/",
+    thumbnail: "/projects/rungkit.jpg",
+    period: "Nov 2026 - Present",
+    story: "A ladder-logic (PLC) development environment built to be operated by AI over MCP. Ladder diagrams are held as a tree of series and parallel blocks, and the built-in simulator lets the AI verify its own edits. Supports Mitsubishi MELSEC and IEC, reads and writes PLCopen XML, and runs entirely in the browser via Go compiled to WebAssembly. Released as open source and listed in the official MCP registry.",
+  },
 ];
 
 export interface PortfolioData {
@@ -107,7 +118,7 @@ export const portfolioData: PortfolioData = {
 
 export interface Experience {
   id: string;
-  type: "education" | "work";
+  type: "education" | "work" | "internship";
   institution: string;
   position: string;
   startDate: string;    // "2023-04" 形式
@@ -185,15 +196,44 @@ export const experiences: Experience[] = [
   },
   {
     id: "7",
-    type: "work",
-    institution: "インターンシップ",
+    type: "internship",
+    institution: "株式会社サイバーエージェント",
     position: "Go College",
     startDate: "2026-02",
     endDate: "2026-03",
-    description: "サイバーエージェント様が主催する、Go言語を中心としたバックエンド開発のインターンシップに参加。API実装やパフォーマンスチューニングを経験。",
+    description: "Go言語を中心としたバックエンド開発のインターンシップ（4週間）。API実装やパフォーマンス検証を経験し、バックエンドを志すきっかけになった。",
     details: [
-      "Go言語を用いたAPI開発",
-      "パフォーマンスチューニングとコードレビューの実践",
+      "Go・Redis・PostgreSQL を用いたAPI開発",
+      "パフォーマンス検証と、社内配信での成果発表",
     ],
-  }
+  },
+
+  {
+    id: "9",
+    type: "internship",
+    institution: "就業型インターンシップ（バックエンド）",
+    position: "LINEヤフー",
+    startDate: "2026-08",
+    endDate: "2026-08",
+    description: "4週間、現場のチームに入ってバックエンド開発に参加。既存システムの保守・改善を担当し、動いているシステムに安全に変更を加える難しさを学んだ。",
+    details: [
+      "既存システムの改修と、Perl から Go への移行",
+      "オニオンアーキテクチャでの実装",
+      "画面の細かな修正を含む、複数タスクの並行対応",
+    ],
+  },
+
+  {
+    id: "8",
+    type: "work",
+    institution: "個人開発 / OSS",
+    position: "rungkit 開発",
+    startDate: "2026-11",
+    description: "AIからMCPで操作できるラダー図（PLC）の開発環境をGoで開発し、OSSとして公開。AIが書いた回路を、AI自身がシミュレーターで確かめられる仕組みを作った。",
+    details: [
+      "Go（標準ライブラリのみ）＋オニオンアーキテクチャ、ブラウザ版はWASM",
+      "三菱（MELSEC）とIEC形式、PLCopen XMLの読み書きに対応",
+      "v0.2.0 をリリースし、MCP公式レジストリに登録。Product Hunt・Zennで公開",
+    ],
+  },
 ];

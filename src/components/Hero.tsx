@@ -1,304 +1,225 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Github, Linkedin, Twitter, ArrowRight, MousePointer2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Github, Twitter, ArrowRight } from "lucide-react";
 import { profile } from "@/data/portfolio";
+import SketchBg from "@/components/sketch/SketchBg";
+import Btn from "@/components/sketch/Btn";
+import { Doodle, Scribble, CurlyArrow } from "@/components/sketch/Doodles";
+import { Piyo } from "@/components/sketch/Piyo";
+import Wobbly from "@/components/sketch/Wobbly";
+
+// 時計だけが毎秒描き直されるよう、別のコンポーネントにする
+function Clock() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const tick = () => setTime(new Date().toLocaleTimeString("en-US", { hour12: false }));
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, []);
+  return <span className="font-hand text-3xl font-bold text-ink tabular-nums min-h-[2.25rem]">{time}</span>;
+}
 
 export default function Hero() {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [currentTime, setCurrentTime] = useState<string>("");
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [mounted, setMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const xRef = useRef<HTMLSpanElement>(null);
+  const yRef = useRef<HTMLSpanElement>(null);
 
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  // Canvas Effect
+  // マウスとスクロールは React の state を通さず、要素を直接書き換える（動かすたびに全体を描き直さない）
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    let frame = 0;
+    let mx = 0;
+    let my = 0;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    let drops: number[] = [];
-
-    const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const fontSize = 10;
-      const columns = Math.ceil(canvas.width / fontSize);
-      drops = new Array(columns).fill(1).map(() => Math.random() * -100); // Random start positions
-    };
-
-    handleResize();
-    window.addEventListener('resize', handleResize);
-
-    const fontSize = 10;
-    
-    // Throttled draw for performance (30fps)
-    let lastTime = 0;
-    const fps = 30;
-    const interval = 1000 / fps;
-
-    const draw = (currentTime: number) => {
-        animationFrameId = requestAnimationFrame(draw);
-
-        if (currentTime - lastTime < interval) return;
-        lastTime = currentTime;
-
-        // Check dark mode
-        const isDark = document.documentElement.classList.contains('dark');
-        
-        // Fade effect
-        ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = isDark ? 'rgba(50, 205, 50, 0.5)' : 'rgba(0, 0, 0, 0.2)'; // Matrix green or gray
-        ctx.font = `${fontSize}px monospace`;
-
-        for(let i = 0; i < drops.length; i++) {
-            const text = Math.random() > 0.5 ? '1' : '0';
-            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-            if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
-                drops[i] = 0;
-            
-            drops[i]++;
-        }
-    };
-
-    draw(0);
-
-    return () => {
-        window.removeEventListener('resize', handleResize);
-        cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
-
-  // Time & Scroll & Mouse Effect
-  useEffect(() => {
-    // Clock
-    setMounted(true);
-    const timer = setInterval(() => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleTimeString('en-US', { hour12: false }));
-    }, 1000);
-    setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
-
-    // Scroll
-    const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollTop;
-      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scroll = `${totalScroll / windowHeight}`;
-      setScrollProgress(Number(scroll));
-    };
-
-    // Mouse Move (Throttled using simple flag or requestAnimationFrame could be better, but react state is the bottleneck)
-    let ticking = false;
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          if (containerRef.current) {
-            const rect = containerRef.current.getBoundingClientRect();
-            setMousePos({
-              x: e.clientX - rect.left,
-              y: e.clientY - rect.top,
-            });
-          }
-          ticking = false;
-        });
-        ticking = true;
+    const apply = () => {
+      frame = 0;
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const x = mx - rect.left;
+      const y = my - rect.top;
+      if (xRef.current) xRef.current.textContent = String(Math.round(x));
+      if (yRef.current) yRef.current.textContent = String(Math.round(y));
+      if (tiltRef.current && window.innerWidth >= 768) {
+        const rx = ((y - window.innerHeight / 2) / 120) * 0.5;
+        const ry = ((x - window.innerWidth / 2) / 120) * 0.5;
+        tiltRef.current.style.transform = `perspective(1000px) rotateX(${-rx}deg) rotateY(${ry}deg)`;
       }
     };
+    const onMouse = (e: MouseEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onScroll = () => {
+      const el = document.documentElement;
+      const max = el.scrollHeight - el.clientHeight;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${max > 0 ? el.scrollTop / max : 0})`;
+    };
 
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-
+    window.addEventListener("mousemove", onMouse, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      clearInterval(timer);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("mousemove", onMouse);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
-  // 3D Parallax Calculation
-  const calculateParallax = (factor: number) => {
-    if (typeof window === 'undefined') return {};
-    // Disable on mobile to prevent performance issues and weird behavior
-    if (window.innerWidth < 768) return {};
-    
-    const x = (mousePos.x - window.innerWidth / 2) / 50 * factor;
-    const y = (mousePos.y - window.innerHeight / 2) / 50 * factor;
-    return {
-      transform: `perspective(1000px) rotateX(${-y}deg) rotateY(${x}deg)`,
-    };
-  };
-
   return (
-    <div 
-      ref={containerRef}
-      className="relative w-full min-h-screen bg-gray-50 text-gray-900 dark:bg-black dark:text-gray-50 overflow-hidden font-sans selection:bg-blue-500 selection:text-white"
-    >
-      {/* 5. Scroll Progress Bar */}
-      <div 
-        className="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-purple-600 z-50 transition-all duration-100 ease-out"
-        style={{ width: `${scrollProgress * 100}%` }}
+    <div ref={containerRef} className="relative w-full min-h-screen overflow-hidden">
+      {/* スクロールの進み具合：蛍光ペンの線 */}
+      <div
+        ref={barRef}
+        className="fixed top-0 left-0 w-full h-1.5 bg-chick/80 z-50 rounded-r-full origin-left"
+        style={{ transform: "scaleX(0)" }}
       />
 
-      {/* 2. Mouse Follow Gradient */}
-      <div 
-        className="fixed w-[500px] h-[500px] pointer-events-none z-0 opacity-10 dark:opacity-[0.05] blur-[100px] rounded-full"
-        style={{ 
-          background: 'radial-gradient(circle, #3b82f6 0%, transparent 70%)',
-          left: mousePos.x - 250,
-          top: mousePos.y - 250,
-          transition: "transform 0.1s ease-out"
-        }} 
-      />
+      {/* 紙の上の落書き */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 hidden md:block">
+        <Doodle name="star" className="absolute top-[18%] left-[12%] w-10 h-10 -rotate-12 opacity-80" seed={2} />
+        <Doodle name="bulb" className="absolute top-[22%] right-[14%] w-14 h-14 rotate-12 opacity-80" seed={4} />
+        <Doodle name="pencil" className="absolute bottom-[26%] left-[16%] w-12 h-12 opacity-80" seed={6} />
+        <Doodle name="plane" className="absolute bottom-[30%] right-[18%] w-14 h-14 -rotate-6 opacity-80" seed={8} />
+      </div>
 
-      {/* 3. Binary Pattern Background (Canvas) */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 z-0 opacity-[0.1] dark:opacity-[0.15] pointer-events-none"
-      />
-
-
-      {/* Main Content Layer */}
       <div className="relative z-10 flex flex-col min-h-screen p-4 md:p-8">
-        
-        {/* Top Bar */}
-        <header className="flex justify-between items-start mb-8 text-xs font-mono tracking-widest text-gray-500 dark:text-gray-400">
-          <div className="flex flex-col gap-1">
-             <span className="text-xl font-bold text-black dark:text-white">{currentTime}</span>
-             <span>Aichi, JP</span>
+        {/* 上のバー */}
+        <header className="flex justify-between items-start mb-8 text-muted">
+          <div className="flex flex-col leading-tight">
+            <Clock />
+            <span className="font-hand text-lg">Aichi, JP</span>
           </div>
-          <nav className="hidden md:flex gap-8">
-            {['WORK', 'ABOUT', 'BLOG', 'CONTACT'].map((item) => (
-              <Link 
-                key={item} 
-                href={item === "CONTACT" ? `mailto:${profile.contact.email}` : `/${item === "WORK" ? "works" : item.toLowerCase()}`} 
-                className="hover:text-blue-500 transition-colors relative group"
+          <nav className="hidden md:flex gap-8 font-hand text-2xl">
+            {["WORK", "ABOUT", "BLOG", "CONTACT"].map((item) => (
+              <Link
+                key={item}
+                href={item === "CONTACT" ? `mailto:${profile.contact.email}` : `/${item === "WORK" ? "works" : item.toLowerCase()}`}
+                className="relative group text-ink hover:text-accent transition-colors"
               >
                 {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-blue-500 transition-all group-hover:w-full"></span>
+                <Scribble
+                  className="absolute -bottom-1 left-0 w-full h-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                  seed={item.length}
+                  color="var(--accent)"
+                />
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+          <div className="relative isolate flex items-center gap-2 px-3 py-1 text-sm text-ink -rotate-2">
+            <SketchBg fill="var(--paper-card)" strokeWidth={1.4} seed={21} />
+            <span className="w-2 h-2 rounded-full bg-green animate-pulse" />
             <span>制作依頼 受付中</span>
           </div>
         </header>
 
-        {/* Sidebar (Left & Right) */}
-        <div className="absolute left-8 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-8 text-xs font-mono text-gray-400">
-           <div className="[writing-mode:vertical-rl] tracking-[0.2em]">
-              X: {Math.round(mousePos.x)}
-           </div>
-           <div className="[writing-mode:vertical-rl] tracking-[0.2em]">
-              Y: {Math.round(mousePos.y)}
-           </div>
+        {/* 左：マウスの座標（ノートの余白メモ） */}
+        <div className="absolute left-8 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-8 font-hand text-lg text-muted">
+          <div className="[writing-mode:vertical-rl] tracking-[0.2em]">x: <span ref={xRef}>0</span></div>
+          <div className="[writing-mode:vertical-rl] tracking-[0.2em]">y: <span ref={yRef}>0</span></div>
         </div>
 
+        {/* 右：SNS */}
         <div className="absolute right-8 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-6">
-           {[
-             { icon: Github, href: profile.contact.github },
-             { icon: Twitter, href: profile.contact.twitter }
-           ].map((Social, index) => (
-             <a 
-               key={index}
-               href={Social.href} 
-               target="_blank" 
-               rel="noreferrer"
-               className="p-3 border border-gray-200 dark:border-gray-800 rounded-full hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all hover:scale-110 hover:rotate-6 group relative"
-             >
-               <Social.icon className="w-5 h-5" />
-               <span className="absolute right-12 top-1/2 -translate-y-1/2 px-2 py-1 bg-black text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                 プロフィールを見る
-               </span>
-             </a>
-           ))}
+          {[
+            { icon: Github, href: profile.contact.github, label: "GitHub" },
+            { icon: Twitter, href: profile.contact.twitter, label: "X" },
+          ].map((s, i) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noreferrer"
+              className="relative isolate p-3 transition-transform hover:scale-110 hover:rotate-6 group"
+            >
+              <SketchBg shape="circle" fill="var(--paper-card)" shadow seed={30 + i} />
+              <s.icon className="w-5 h-5" />
+              <span className="absolute right-14 top-1/2 -translate-y-1/2 px-2 py-0.5 font-hand text-lg bg-card border border-line rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                {s.label} を見る
+              </span>
+            </a>
+          ))}
         </div>
 
-        {/* Center Content */}
+        {/* 中央 */}
         <main className="flex-1 flex flex-col justify-center items-center text-center">
-          
-          {/* Name Display */}
-          <div className="mb-4 flex items-center gap-4 w-full max-w-4xl">
-            <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-gray-400 to-transparent opacity-50"></div>
-            <span className="font-mono text-sm tracking-[0.5em] text-gray-500">PIYOONE</span>
-            <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-gray-400 to-transparent opacity-50"></div>
+          <div className="mb-6 flex items-center gap-4 w-full max-w-3xl">
+            <Scribble className="h-2 flex-1 opacity-50" seed={11} color="var(--ink)" />
+            <span className="font-hand text-2xl tracking-[0.3em] text-muted">PIYOONE</span>
+            <Scribble className="h-2 flex-1 opacity-50" seed={12} color="var(--ink)" />
           </div>
 
-          {/* 3D Typography */}
-          <div 
-            className="perspective-container transition-transform duration-100 ease-out"
-            style={mounted ? calculateParallax(0.5) : {}}
-          >
-            <h1 className="flex flex-col font-black leading-[0.85] tracking-tighter select-none">
-              <span 
-                className="text-[clamp(2rem,10vw,10rem)] text-gray-900 dark:text-white transition-colors duration-300"
-              >
-                STUDENT
-              </span>
-              <span 
-                className="text-[clamp(2rem,10vw,10rem)] text-blue-500 relative"
-              >
-                ENGINEER
-                {/* Decorative Cursor */}
-                <MousePointer2 className="absolute -bottom-4 right-0 w-8 h-8 md:w-16 md:h-16 text-black dark:text-white fill-current animate-bounce" />
+          <div ref={tiltRef} className="relative transition-transform duration-100 ease-out">
+            {/* 余白への書き込み */}
+            <p
+              aria-hidden
+              className="hidden lg:block absolute -left-52 top-2 w-44 font-hand text-2xl leading-tight text-muted -rotate-6 text-left"
+            >
+              Go で
+              <br />
+              バックエンドを
+              <br />
+              つくるのが好き
+              <span className="block text-right text-3xl text-accent">→</span>
+            </p>
+            <h1 className="flex flex-col font-display leading-[0.95] select-none">
+              <span className="text-[clamp(3rem,11vw,9.5rem)] -rotate-2"><Wobbly text="STUDENT" seed={2} /></span>
+              <span className="relative text-[clamp(3rem,11vw,9.5rem)] text-accent rotate-1">
+                <span className="relative">
+                  <Wobbly text="ENGINEER" seed={5} />
+                  <Scribble className="absolute -bottom-2 left-0 w-full h-4" seed={7} color="var(--chick)" />
+                </span>
+                {/* ピヨ（自作アイコン）が ENGINEER の横を歩く */}
+                <Piyo mood="walk" sw={11} className="absolute -right-6 md:-right-24 -bottom-6 w-14 h-14 md:w-24 md:h-24 text-ink" />
               </span>
             </h1>
           </div>
 
-          <p className="mt-8 max-w-2xl text-gray-600 dark:text-gray-400 text-sm md:text-base leading-relaxed font-medium">
-            「挑戦」と「人のため」を技術で形に。
+          <p className="mt-12 max-w-2xl text-lg md:text-xl">
+            <span className="marker">「挑戦」と「人のため」</span>を技術で形に。
           </p>
 
-          {/* CTAs */}
-          <div className="mt-12 flex flex-col sm:flex-row gap-6">
-            <Link 
-               href="/works"
-               className="group relative px-8 py-4 bg-black dark:bg-white text-white dark:text-black font-bold text-sm tracking-wider overflow-hidden"
-            >
-               <span className="relative z-10 flex items-center gap-2">
-                 制作実績を見る <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-               </span>
-               <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 transform translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-in-out"></div>
-            </Link>
-            <Link 
-               href="#contact"
-               className="px-8 py-4 border border-gray-900 dark:border-gray-100 font-bold text-sm tracking-wider hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors"
-            >
-               お問い合わせ
-            </Link>
+          <div className="mt-12 flex flex-col sm:flex-row items-center gap-6">
+            <div className="relative">
+              <CurlyArrow className="absolute -left-20 -top-10 w-16 h-14 hidden md:block text-ink" />
+              <Btn href="/works" primary seed={3}>
+                制作実績を見る <ArrowRight className="w-4 h-4" />
+              </Btn>
+            </div>
+            <Btn href={`mailto:${profile.contact.email}`} seed={4}>
+              お問い合わせ
+            </Btn>
           </div>
-
         </main>
 
-        {/* Bottom Stats */}
-        <footer className="grid grid-cols-3 gap-4 md:gap-12 border-t border-gray-200 dark:border-gray-800 pt-8 pb-8 md:pb-0 mt-auto">
+        {/* 下の数字 */}
+        <footer className="relative grid grid-cols-3 gap-4 md:gap-12 pt-8 pb-8 md:pb-0 mt-auto">
+          <Scribble className="absolute top-0 left-0 w-full h-2 opacity-40" seed={13} color="var(--ink)" />
           {[
-            { label: "実績数", value: "5+", color: "bg-blue-500", width: "w-3/4" },
-            { label: "経験年数", value: "02", color: "bg-green-500", width: "w-1/2" },
-            { label: "情熱", value: "∞", color: "bg-purple-500", width: "w-full" },
+            { label: "実績数", value: "5+", color: "var(--blue)", width: "75%" },
+            { label: "経験年数", value: "02", color: "var(--green)", width: "50%" },
+            { label: "情熱", value: "∞", color: "var(--red)", width: "100%" },
           ].map((stat, i) => (
-            <div key={i} className="flex flex-col gap-2">
-               <div className="flex justify-between items-end">
-                  <span className="text-2xl md:text-4xl font-bold">{stat.value}</span>
-                  <span className="text-[10px] md:text-xs font-mono text-gray-500 tracking-wider mb-1">{stat.label}</span>
-               </div>
-               <div className="w-full h-1 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
-                  <div className={`h-full ${stat.color} ${stat.width} rounded-full`}></div>
-               </div>
+            <div key={stat.label} className="flex flex-col gap-2">
+              <div className="flex justify-between items-end">
+                <span className="font-hand text-4xl md:text-5xl font-bold">{stat.value}</span>
+                <span className="text-xs md:text-sm text-muted mb-1">{stat.label}</span>
+              </div>
+              <div className="relative isolate h-4">
+                <div className="relative isolate h-full" style={{ width: stat.width }}>
+                  <SketchBg fill={stat.color} fillStyle="hachure" stroke="none" inset={1} seed={40 + i} />
+                </div>
+                <SketchBg strokeWidth={1.3} inset={0} seed={50 + i} />
+              </div>
             </div>
           ))}
         </footer>
-
       </div>
     </div>
   );

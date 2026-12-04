@@ -1,68 +1,59 @@
 "use client";
 
 import { Project } from "@/data/portfolio";
-import { Github, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import SketchBg from "./sketch/SketchBg";
 
 interface ProjectCardProps {
   project: Project;
+  index?: number;
 }
 
-export default function ProjectCard({ project }: ProjectCardProps) {
+// 写真をマスキングテープで貼ったポラロイド風のカード
+export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
+  const seed = Number(project.id) || index + 1;
+  const tilt = index % 2 === 0 ? "-1deg" : "0.8deg";
+
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       viewport={{ once: true }}
-      className="group relative w-full aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
     >
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0 transition-transform duration-700 group-hover:scale-105">
-        <Image
-          src={project.thumbnail}
-          alt={project.title}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-        />
-        {/* Overlay Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-80 md:opacity-60 transition-opacity duration-300 md:group-hover:opacity-80"></div>
-      </div>
+      <Link href={`/works/${project.id}`} className="sketch-card group relative isolate block p-4 pb-6" style={{ rotate: tilt }}>
+        <SketchBg fill="var(--paper-card)" shadow seed={80 + seed} />
+        <span className="tape left-1/2 -translate-x-1/2" style={{ rotate: index % 2 === 0 ? "-4deg" : "3deg" }} />
 
-      {project.award && (
-        <div className="absolute top-4 right-4 z-20 max-w-[70%]">
-          <span className="inline-block px-3 py-1 bg-yellow-400/90 backdrop-blur-sm text-black rounded-full shadow-lg border border-yellow-200">
-             <span className="text-[10px] font-bold tracking-tight block truncate">
-                {project.award}
-             </span>
-          </span>
+        <div className="relative w-full aspect-[4/3] overflow-hidden">
+          <Image
+            src={project.thumbnail}
+            alt={project.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <SketchBg front fill={undefined} strokeWidth={1.6} inset={1} seed={90 + seed} />
+          {project.award && (
+            <span className="absolute top-3 right-3 z-20 max-w-[75%] isolate px-3 py-1 rotate-3 text-[#2b2a28]">
+              <SketchBg fill="var(--chick)" fillStyle="solid" strokeWidth={1.2} seed={100 + seed} inset={0} />
+              <span className="text-xs font-semibold block truncate">🏆 {project.award}</span>
+            </span>
+          )}
         </div>
-      )}
 
-      {/* Content */}
-      <Link href={`/works/${project.id}`} className="absolute inset-0 z-10 flex flex-col justify-end p-6 md:p-8 cursor-pointer">
-        <div className="transform transition-transform duration-500 translate-y-0 md:translate-y-4 md:group-hover:translate-y-0">
-          <h3 className="text-2xl font-bold text-white mb-2 tracking-tight">
-            {project.title}
+        <div className="pt-5 px-1">
+          <h3 className="font-display text-3xl mb-2">
+            <span className="group-hover:marker">{project.title}</span>
           </h3>
-          
-          <div className="flex flex-wrap gap-2 mb-4 opacity-100 md:opacity-0 translate-y-0 transform md:translate-y-4 transition-all duration-500 delay-75 md:group-hover:opacity-100 md:group-hover:translate-y-0">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3 font-hand text-lg text-accent">
             {project.techStack.map((tech) => (
-              <span 
-                key={tech} 
-                className="inline-flex items-center px-2 py-1 text-xs font-medium text-white/90 border border-white/20 backdrop-blur-sm"
-              >
-                {tech}
-              </span>
+              <span key={tech}>#{tech}</span>
             ))}
           </div>
-
-          <p className="text-gray-300 text-sm line-clamp-2 mb-6 opacity-100 md:opacity-0 translate-y-0 transform md:translate-y-4 transition-all duration-500 delay-100 md:group-hover:opacity-100 md:group-hover:translate-y-0">
-            {project.description}
-          </p>
+          <p className="text-muted text-sm leading-relaxed line-clamp-2">{project.description}</p>
         </div>
       </Link>
     </motion.div>

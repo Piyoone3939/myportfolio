@@ -10,7 +10,7 @@ const allPosts = getSortedPostsData();
 const latestPosts = allPosts.slice(0, 3); // Top 3 latest posts
 
 return (
-<main className="min-h-screen bg-white dark:bg-black">
+<main className="min-h-screen">
 <Hero />
 <ExperienceList />
 <Projects />
