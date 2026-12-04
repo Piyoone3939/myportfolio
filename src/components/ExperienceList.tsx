@@ -3,27 +3,27 @@
 import { experiences } from "@/data/portfolio";
 import ExperienceCard from "./ExperienceCard";
 import SectionContainer from "./layout/SectionContainer";
+import SectionHeading from "./sketch/SectionHeading";
 
 export default function ExperienceList() {
-  const sortedExperiences = [...experiences].sort((a, b) => {
-    return a.startDate.localeCompare(b.startDate);
-  });
+  const sortedExperiences = [...experiences].sort((a, b) => a.startDate.localeCompare(b.startDate));
 
   return (
     <SectionContainer id="experience" className="max-w-full">
       <div className="md:px-10 lg:px-20">
-        <div className="flex flex-col items-start mb-16">
-          <span className="text-blue-600 font-mono text-sm tracking-widest mb-4">CAREER</span>
-          <h2 className="text-5xl md:text-6xl font-black tracking-tighter uppercase relative">
-            Experience
-            <span className="absolute -bottom-4 left-0 w-1/3 h-2 bg-blue-600"></span>
-          </h2>
-          <p className="mt-8 text-xl text-gray-600 dark:text-gray-400 max-w-2xl font-light">
-            高校以降の学歴と、作品制作を通じた実践経験です。
-          </p>
-        </div>
+        <SectionHeading
+          label="career"
+          title="Experience"
+          doodle="flag"
+          seed={6}
+          description="高校以降の学歴と、作品制作を通じた実践経験です。"
+        />
 
-        <div className="space-y-6">
+        {/* 年表：左に縦の線、各カードに丸い印 */}
+        <div className="relative pl-8 md:pl-12 space-y-8">
+          <svg aria-hidden className="absolute left-2 md:left-4 top-2 bottom-2 w-3 h-[calc(100%-1rem)] overflow-visible" preserveAspectRatio="none" viewBox="0 0 10 100">
+            <path d="M5 0 C 3 20, 7 40, 5 60 S 4 90, 5 100" stroke="var(--ink)" strokeWidth="1.6" fill="none" vectorEffect="non-scaling-stroke" strokeDasharray="6 6" />
+          </svg>
           {sortedExperiences.map((exp, idx) => (
             <ExperienceCard key={exp.id} experience={exp} index={idx} />
           ))}

@@ -4,9 +4,12 @@ import SectionContainer from "@/components/layout/SectionContainer";
 import { projects } from "@/data/portfolio";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowLeft, Github, ExternalLink } from "lucide-react";
 import Image from "next/image";
-import { notFound, useParams } from "next/navigation";
+import { Github, ExternalLink } from "lucide-react";
+import { useParams } from "next/navigation";
+import BackLink from "@/components/sketch/BackLink";
+import SketchBg from "@/components/sketch/SketchBg";
+import { Scribble } from "@/components/sketch/Doodles";
 
 export default function ProjectDetailPage() {
   const params = useParams();
@@ -15,93 +18,84 @@ export default function ProjectDetailPage() {
 
   if (!project) {
     return (
-        <div className="min-h-screen flex items-center justify-center">
-            <h1 className="text-2xl font-bold">Project Not Found</h1>
-            <Link href="/works" className="ml-4 text-blue-500 hover:underline">Back to Works</Link>
-        </div>
-    )
+      <div className="min-h-screen flex items-center justify-center gap-4">
+        <h1 className="font-display text-3xl">Project Not Found</h1>
+        <Link href="/works" className="text-accent hover:marker">
+          Back to Works
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black">
-      {/* Navigation Back */}
-      <nav className="fixed top-0 left-0 p-8 z-50">
-        <Link 
-          href="/works" 
-          className="flex items-center gap-2 text-sm font-bold tracking-widest hover:text-blue-500 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> 作品一覧に戻る
-        </Link>
-      </nav>
+    <div className="min-h-screen">
+      <BackLink href="/works">作品一覧に戻る</BackLink>
 
       <SectionContainer className="pt-32 pb-16" noBorderBottom>
-        <motion.div
-           initial={{ opacity: 0, y: 20 }}
-           animate={{ opacity: 1, y: 0 }}
-           transition={{ delay: 0.2 }}
-           className="max-w-4xl mx-auto"
-        >
-          <div className="mb-8">
-             <div className="flex items-center justify-between gap-4 mb-2">
-                <span className="text-blue-500 text-sm font-mono tracking-widest">PROJECT 0{project.id}</span>
-                {project.award && (
-                   <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-xs font-bold border border-yellow-200 dark:border-yellow-700">
-                      {project.award}
-                   </span>
-                )}
-             </div>
-             <h1 className="text-5xl md:text-7xl font-black tracking-tighter mt-2 mb-6 text-black dark:text-white">
-                {project.title}
-             </h1>
-             <div className="flex flex-wrap gap-2">
-                {project.techStack.map((tech) => (
-                    <span key={tech} className="px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full text-xs font-medium">
-                        {tech}
-                    </span>
-                ))}
-             </div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="max-w-4xl mx-auto">
+          <div className="mb-10">
+            <div className="flex items-center justify-between gap-4 mb-2">
+              <span className="font-hand text-2xl text-accent -rotate-2">project #{project.id}</span>
+              {project.award && (
+                <span className="relative isolate px-3 py-1 rotate-2 text-sm font-semibold text-[#2b2a28]">
+                  <SketchBg fill="var(--chick)" fillStyle="solid" strokeWidth={1.2} inset={0} seed={400} />
+                  🏆 {project.award}
+                </span>
+              )}
+            </div>
+            <h1 className="font-display text-5xl md:text-7xl mt-2 mb-6 relative inline-block">
+              {project.title}
+              <Scribble className="absolute -bottom-3 left-0 w-full h-3" seed={18} color="var(--chick)" />
+            </h1>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 font-hand text-xl text-accent">
+              {project.techStack.map((tech) => (
+                <span key={tech}>#{tech}</span>
+              ))}
+            </div>
           </div>
 
-          <div className="relative w-full aspect-video bg-gray-200 dark:bg-gray-800 mb-12 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-             {/* Replace with actual image in production */}
-             <div className="absolute inset-0 flex items-center justify-center text-gray-400">
-                <span className="text-sm font-mono">Project Image Placeholder</span>
-             </div>
+          <div className="relative isolate p-3 mb-14 -rotate-1">
+            <SketchBg fill="var(--paper-card)" shadow seed={401} />
+            <span className="tape left-10" style={{ rotate: "-6deg" }} />
+            <span className="tape right-10" style={{ rotate: "4deg", background: "rgba(61, 127, 214, 0.35)" }} />
+            <div className="relative w-full aspect-video overflow-hidden">
+              <Image src={project.thumbnail} alt={project.title} fill sizes="(max-width: 1024px) 100vw, 900px" className="object-cover" />
+            </div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-12">
-             <div className="md:col-span-2">
-                <h3 className="text-xl font-bold mb-4">プロジェクト概要</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-lg">
-                    {project.description}
+            <div className="md:col-span-2">
+              <h3 className="font-display text-2xl mb-4">
+                <span className="marker">プロジェクト概要</span>
+              </h3>
+              <p className="leading-relaxed text-lg">{project.description}</p>
+              {project.story && (
+                <p className="mt-6 text-muted leading-relaxed relative pl-5">
+                  <span className="absolute left-0 top-0 font-hand text-3xl text-accent leading-none">“</span>
+                  {project.story}
                 </p>
-                {project.story && (
-                    <p className="mt-6 text-sm text-gray-500 dark:text-gray-400 leading-relaxed italic border-l-2 border-gray-200 dark:border-gray-800 pl-4">
-                        {project.story}
-                    </p>
-                )}
-             </div>
-             
-             <div className="space-y-6">
-                <div>
-                   <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">関連リンク</h3>
-                   <div className="flex flex-col gap-3">
-                      <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-medium hover:text-blue-500 transition-colors">
-                         <Github className="w-4 h-4" /> ソースコード
-                      </a>
-                      <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-medium hover:text-blue-500 transition-colors">
-                         <ExternalLink className="w-4 h-4" /> デモサイトを見る
-                      </a>
-                   </div>
-                </div>
-                
-                <div>
-                    <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">開発時期</h3>
-                    <p>{project.period || "2024"}</p>
-                </div>
-             </div>
-          </div>
+              )}
+            </div>
 
+            <div className="relative isolate p-6 rotate-1 self-start space-y-6">
+              <SketchBg fill="var(--paper-card)" seed={402} />
+              <div>
+                <h3 className="font-hand text-xl text-accent mb-2">links</h3>
+                <div className="flex flex-col gap-3">
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold hover:text-accent">
+                    <Github className="w-4 h-4" /> <span className="hover:marker">ソースコード</span>
+                  </a>
+                  <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold hover:text-accent">
+                    <ExternalLink className="w-4 h-4" /> <span className="hover:marker">デモサイトを見る</span>
+                  </a>
+                </div>
+              </div>
+              <div>
+                <h3 className="font-hand text-xl text-accent mb-2">period</h3>
+                <p>{project.period || "2024"}</p>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </SectionContainer>
     </div>

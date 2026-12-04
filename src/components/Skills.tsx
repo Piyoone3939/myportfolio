@@ -1,5 +1,9 @@
 import { portfolioData } from "@/data/portfolio";
 import SectionContainer from "./layout/SectionContainer";
+import SketchBg from "./sketch/SketchBg";
+import { Doodle } from "./sketch/Doodles";
+
+const pencil = ["var(--blue)", "var(--green)", "var(--red)"];
 
 export default function Skills() {
   const { skills } = portfolioData;
@@ -7,29 +11,34 @@ export default function Skills() {
   return (
     <SectionContainer id="skills" className="max-w-full">
       <div className="md:px-10 lg:px-20 grid md:grid-cols-[300px_1fr] gap-12">
-        
-        {/* Header Column */}
         <div>
-           <span className="text-blue-600 font-mono text-sm tracking-widest mb-4 block">EXPERTISE</span>
-           <h2 className="text-5xl md:text-6xl font-black tracking-tighter uppercase mb-6">Skills</h2>
-           <p className="text-gray-600 dark:text-gray-400 font-light text-lg">
-             私が習得している技術スタックと、各領域におけるスキルセットです。
-           </p>
+          <span className="font-hand text-xl text-accent mb-1 block -rotate-2">expertise</span>
+          <h2 className="font-display text-5xl md:text-6xl mb-6 flex items-end gap-3">
+            Skills <Doodle name="pencil" className="w-12 h-12 mb-1" seed={10} />
+          </h2>
+          <p className="text-muted text-lg leading-relaxed">私が習得している技術スタックと、各領域におけるスキルセットです。</p>
         </div>
 
-        {/* Content Column */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {skills.map((skillGroup) => (
-            <div key={skillGroup.category} className="bg-gray-50 dark:bg-gray-900/50 p-8 border border-gray-200 dark:border-gray-800 hover:border-blue-500/50 transition-colors group">
-              <h3 className="text-xl font-bold mb-6 text-gray-900 dark:text-white border-b-2 border-black dark:border-white pb-2 inline-block">
-                {skillGroup.category}
-              </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+          {skills.map((group, gi) => (
+            <div
+              key={group.category}
+              className="sketch-card relative isolate p-7"
+              style={{ rotate: `${(gi - 1) * 0.7}deg` }}
+            >
+              <SketchBg fill="var(--paper-card)" shadow="var(--line)" seed={110 + gi} />
+              <h3 className="font-display text-2xl mb-6 inline-block marker">{group.category}</h3>
               <div className="flex flex-wrap gap-3">
-                {skillGroup.items.map((item) => (
-                  <span 
-                    key={item}
-                    className="px-3 py-1 bg-white dark:bg-black border border-gray-200 dark:border-gray-700 text-sm font-mono text-gray-700 dark:text-gray-300 rounded-sm group-hover:border-blue-500/30 transition-colors"
-                  >
+                {group.items.map((item, i) => (
+                  <span key={item} className="relative isolate px-3 py-1 text-sm">
+                    <SketchBg
+                      shape={i % 3 === 0 ? "circle" : "rect"}
+                      stroke={pencil[gi % pencil.length]}
+                      strokeWidth={1.2}
+                      roughness={1.6}
+                      inset={0}
+                      seed={120 + gi * 20 + i}
+                    />
                     {item}
                   </span>
                 ))}
