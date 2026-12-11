@@ -63,7 +63,7 @@ export const projects: Project[] = [
     description: "自分の開発実績やプロジェクトを整理し、継続的に更新できるポートフォリオサイトを制作中。UIの設計やコンポーネント指向開発を重視し、保守性の高いコードベースを目指しています。",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
     repoUrl: "https://github.com/Piyoone3939/myportfolio",
-    demoUrl: "https://piyoone.com",
+    demoUrl: "https://piyoone.dev",
     thumbnail: "/projects/portfolio.png",
     period: "Nov 2025 - Present",
     story: "Developing a portfolio site to organize my development achievements and projects, allowing for continuous updates. I prioritize UI design and component-oriented development, aiming for a highly maintainable codebase.",
