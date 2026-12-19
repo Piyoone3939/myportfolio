@@ -1,40 +1,19 @@
-"use client";
+import Link from "next/link";
+import type { BlogPost } from "@/lib/blog";
+import Section from "./layout/Section";
+import BlogRow from "./blog/BlogRow";
 
-import SectionContainer from "./layout/SectionContainer";
-import { ArrowRight } from "lucide-react";
-import { BlogPost } from "@/lib/blog";
-import SectionHeading from "./sketch/SectionHeading";
-import Btn from "./sketch/Btn";
-import BlogCard from "./blog/BlogCard";
-
-interface BlogPreviewProps {
-  posts: BlogPost[];
-}
-
-export default function BlogPreview({ posts }: BlogPreviewProps) {
+export default function BlogPreview({ posts }: { posts: BlogPost[] }) {
   return (
-    <SectionContainer id="blog" className="max-w-full" noBorderBottom>
-      <div className="md:px-10 lg:px-20">
-        <SectionHeading
-          label="thoughts"
-          title="Latest Articles"
-          doodle="note"
-          seed={12}
-          description="Web開発や日々の学習を通じて得た知見・技術的なトピックを共有しています。"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {posts.map((post, index) => (
-            <BlogCard key={post.id} post={post} index={index} />
-          ))}
-        </div>
-
-        <div className="mt-16 text-center">
-          <Btn href="/blog" seed={13}>
-            すべての記事を見る <ArrowRight className="w-4 h-4" />
-          </Btn>
-        </div>
+    <Section id="blog" title="Blog" className="border-t">
+      <div className="space-y-8">
+        {posts.map((post) => (
+          <BlogRow key={post.id} post={post} />
+        ))}
       </div>
-    </SectionContainer>
+      <Link href="/blog" className="mt-12 -mx-2 inline-block px-2 display text-xl hover:bg-lime hover:text-charcoal">
+        All posts
+      </Link>
+    </Section>
   );
 }

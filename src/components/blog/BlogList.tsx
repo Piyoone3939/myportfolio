@@ -1,38 +1,19 @@
-"use client";
+import type { BlogPost } from "@/lib/blog";
+import Section from "@/components/layout/Section";
+import BackLink from "@/components/ui/BackLink";
+import BlogRow from "./BlogRow";
 
-import SectionContainer from "@/components/layout/SectionContainer";
-import { BlogPost } from "@/lib/blog";
-import BackLink from "@/components/sketch/BackLink";
-import SectionHeading from "@/components/sketch/SectionHeading";
-import BlogCard from "./BlogCard";
-
-interface BlogListProps {
-  blogPosts: BlogPost[];
-}
-
-export default function BlogList({ blogPosts }: BlogListProps) {
+export default function BlogList({ blogPosts }: { blogPosts: BlogPost[] }) {
   return (
-    <div className="min-h-screen">
-      <BackLink href="/">HOME</BackLink>
-
-      <SectionContainer className="pt-32 pb-8" noBorderBottom>
-        <SectionHeading
-          as="h1"
-          label="thoughts & notes"
-          title="BLOG"
-          doodle="note"
-          seed={14}
-          description="Technical articles, development updates, and random thoughts about software engineering."
-        />
-      </SectionContainer>
-
-      <SectionContainer className="pt-0" noBorderBottom>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14">
-          {blogPosts.map((post, index) => (
-            <BlogCard key={post.id} post={post} index={index} showTags />
+    <main className="min-h-screen">
+      <BackLink href="/">Home</BackLink>
+      <Section title="Blog" as="h1">
+        <div className="space-y-12">
+          {blogPosts.map((post) => (
+            <BlogRow key={post.id} post={post} detailed />
           ))}
         </div>
-      </SectionContainer>
-    </div>
+      </Section>
+    </main>
   );
 }

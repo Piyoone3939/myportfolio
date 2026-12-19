@@ -1,34 +1,36 @@
-"use client";
-
 import { experiences } from "@/data/portfolio";
-import ExperienceCard from "./ExperienceCard";
-import SectionContainer from "./layout/SectionContainer";
-import SectionHeading from "./sketch/SectionHeading";
+import Section from "./layout/Section";
+
+const kinds = { education: "学歴", internship: "インターン", work: "職歴" };
 
 export default function ExperienceList() {
-  const sortedExperiences = [...experiences].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const sorted = [...experiences].sort((a, b) => a.startDate.localeCompare(b.startDate));
 
   return (
-    <SectionContainer id="experience" className="max-w-full">
-      <div className="md:px-10 lg:px-20">
-        <SectionHeading
-          label="career"
-          title="Experience"
-          doodle="flag"
-          seed={6}
-          description="高校以降の学歴と、作品制作を通じた実践経験です。"
-        />
-
-        {/* 年表：左に縦の線、各カードに丸い印 */}
-        <div className="relative pl-8 md:pl-12 space-y-8">
-          <svg aria-hidden className="absolute left-2 md:left-4 top-2 bottom-2 w-3 h-[calc(100%-1rem)] overflow-visible" preserveAspectRatio="none" viewBox="0 0 10 100">
-            <path d="M5 0 C 3 20, 7 40, 5 60 S 4 90, 5 100" stroke="var(--ink)" strokeWidth="1.6" fill="none" vectorEffect="non-scaling-stroke" strokeDasharray="6 6" />
-          </svg>
-          {sortedExperiences.map((exp, idx) => (
-            <ExperienceCard key={exp.id} experience={exp} index={idx} />
-          ))}
-        </div>
-      </div>
-    </SectionContainer>
+    <Section id="experience" title="Experience">
+      <ol className="space-y-16">
+        {sorted.map((exp) => (
+          <li key={exp.id} className="grid gap-x-8 gap-y-2 lg:grid-cols-[11rem_1fr]">
+            <p className="text-sm leading-7 text-muted">
+              {exp.startDate} 〜 {exp.endDate ?? "現在"}
+              <br />
+              {kinds[exp.type]}
+            </p>
+            <div>
+              <h3 className="text-2xl leading-tight font-medium md:text-3xl">{exp.position}</h3>
+              <p className="mt-1 text-muted">{exp.institution}</p>
+              <p className="mt-3 max-w-[40em]">{exp.description}</p>
+              {exp.details && (
+                <ul className="mt-2 max-w-[44em] list-disc pl-5 text-sm text-muted">
+                  {exp.details.map((detail) => (
+                    <li key={detail}>{detail}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

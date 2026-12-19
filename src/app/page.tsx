@@ -1,4 +1,4 @@
-import Hero from "@/components/Hero";
+import Hero from "@/components/hero/TypeHero";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import BlogPreview from "@/components/BlogPreview";
