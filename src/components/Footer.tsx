@@ -1,8 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { profile } from "@/data/portfolio";
-import { PiyoMark } from "./ui/Piyo";
 
 export default function Footer() {
   // 連絡ページは全体がライムで、中身も同じなので出さない
@@ -25,7 +25,15 @@ export default function Footer() {
           </a>
           <span>&copy; {new Date().getFullYear()} {profile.name}</span>
         </div>
-        <PiyoMark className="w-16 shrink-0 md:w-24" />
+        {/* 背景と同じライムのひよこなので、チャコールの丸に入れて見せる */}
+        <Image
+          src="/hero/icon.webp"
+          alt=""
+          width={256}
+          height={256}
+          unoptimized
+          className="w-16 shrink-0 rounded-full bg-charcoal md:w-24"
+        />
       </div>
     </footer>
   );

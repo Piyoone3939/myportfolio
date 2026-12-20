@@ -64,7 +64,7 @@ export const projects: Project[] = [
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
     repoUrl: "https://github.com/Piyoone3939/myportfolio",
     demoUrl: "https://piyoone.dev",
-    thumbnail: "/projects/portfolio.png",
+    thumbnail: "/projects/portfolio-chick.webp",
     period: "Nov 2025 - Present",
     story: "Developing a portfolio site to organize my development achievements and projects, allowing for continuous updates. I prioritize UI design and component-oriented development, aiming for a highly maintainable codebase.",
   },
